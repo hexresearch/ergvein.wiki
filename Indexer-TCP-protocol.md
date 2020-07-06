@@ -1,0 +1,207 @@
+All values are in little endian exception for network addresses that are encoded in big endian.
+
+Every message has the following format:
+
+| Field   | Type    | Size     | Description                               |
+|---------|---------|----------|-------------------------------------------|
+| Type    | uint32  | 4        | Message ID that defines format of payload |
+| Length  | uint32  | 4        | Size of payload in bytes                  |
+| Payload | ubyte[] | Length   | Rest part of the message                  |
+
+Message types:
+| Message ID | Name             |
+|------------|------------------|
+| 0          | Version          |
+| 1          | Version ACK      |
+| 2          | Filters Request  |
+| 3          | Filters Response |
+| 4          | Filter Event     |
+| 5          | Peer Request     |
+| 6          | Peer Response    |
+| 7          | Fee Request      |
+| 8          | Fee Response     |
+| 9          | Introduce Peer   |
+| 10         | Reject           |
+| 11         | Ping             |
+| 12         | Pong             |
+
+## Version 
+
+When client connects to indexer it has to immediately send version message. The same does indexer.
+
+Version message:
+| Field      | Type      | Size                           | Description                                                                                                                   |
+|------------|-----------|--------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
+| Version    | uint32    | 4                              | Version number                                                                                                                |
+| Time       | uint64    | 8                              | UNIX timestamp in seconds                                                                                                     |
+| Nonce      | uint64    | 8                              | Node random nonce, randomly generated every time a version message is sent. This nonce is used to detect connections to self. |
+| Currencies | uint32    | 4                              | Amount of currencies blocks following the field. For clients it is 0.                                                         |
+| ScanBlocks | ScanBlock | Currencies*sizeof(ScanBlock) | Information about each supported currency                                                                                     |
+
+ScanBlock:
+| Field      | Type     | Size | Description                       |
+|------------|----------|------|-----------------------------------|
+| Currency   | uint32   | 4    | Currency tag                      |
+| Version    | uint32   | 4    | Version of filters format         |
+| ScanHeight | uint64   | 8    | Last height scanned by the server |
+| Height     | uint64   | 8    | Actual height known by the server |
+
+Currencies:
+| Tag    | Code   | Currency          |
+|--------|--------|-------------------|
+| 0      | BTC    | Bitcoin           |
+| 1      | TBTC   | Testnet Bitcoin   |
+| 2      | ERGO   | Ergo              |
+| 3      | TERGO  | Testnet Ergo      |
+| 4      | USDTO  | Omni USDT         |
+| 5      | TUSDTO | Testnet Omni USDT |
+| 6      | LTC    | Litecoin          |
+| 7      | TLTC   | Testnet Litecoin  |
+| 8      | ZEC    | ZCash             |
+| 9      | TZEC   | Testnet ZCash     |
+| 10     | CPR    | Cypra token       |
+| 11     | TCPR   | Testnet Cypra     |
+
+## Version ACK 
+
+No payload. Sent in response for version message if the version is accepted by the peer.
+
+## Filters Request 
+
+When peer need a range of filters it has to send the message. Server should return from 0 to min (server_max_amount, amount) of filters in filters response message.
+
+| Field    | Type     | Size | Description                         |
+|----------|----------|------|-------------------------------------|
+| Currency | uint32   | 4    | Currency tag                        |
+| Start    | uint64   | 8    | Start height of filters             |
+| Amount   | uint32   | 4    | Amount of filters to expect at most |
+
+## Filters Response 
+
+Indexer can truncate response to the maximum amount of filters. Minimum maximum is 100 and recommended is 1000 for BTC.
+
+| Field    | Type     | Size | Description                   |
+|----------|----------|------|-------------------------------|
+| Currency | uint32   | 4    | Currency tag                        |
+| Amount   | uint32   | 4    | Amount of filters in response |
+| Filters  | Filters  | ?    | GZIP encoded bytes of Filters |
+
+Length of filters block is deducted from total length of message.
+
+Filters block format after decompression consists of many Filter records:
+
+| Field         | Type    | Size          | Description              |
+|---------------|---------|---------------|--------------------------|
+| BlockIdLength | uint32  | 4             | Length of block hash     |
+| BlockId       | ubyte[] | BlockIdLength | Block hash of the filter |
+| Length        | uint32  | 4             | Size in bytes of filter  |
+| Filter        | ubyte[] | Length        | Raw bytes of filter      |
+
+## Filter Event 
+
+When indexer scan new block it announce it to all connected peers with the following message:
+
+| Field         | Type    | Size          | Description              |
+|---------------|---------|---------------|--------------------------|
+| Currency      | uint32  | 4             | Currency tag             |
+| Height        | uint64  | 8             | Height of the filter     |
+| BlockIdLength | uint32  | 4             | Length of block hash     |
+| BlockId       | ubyte[] | BlockIdLength | Block hash of the filter |
+| Length        | uint32  | 4             | Size in bytes of filter  |
+| Filter        | ubyte[] | Length        | Raw bytes of filter      |
+
+## Address record
+
+| Field   | Type    | Size              | Description                                        |
+|---------|---------|-------------------|----------------------------------------------------|
+| Type    | ubyte   | 1                 | Tag of address type (IPV6, IPV4)                   |
+| Port    | uint16  | 2                 | Port number of the address                         |
+| Address | ubyte[] | AddressSize(Type) | Address bytes which format depends on the Type tag |
+
+Note that address is encoded in big endian.
+
+Type tag:
+| Tag | Name | AddressSize |
+|-----|------|-------------|
+| 0   | IPV4 | 4           |
+| 1   | IPV6 | 16          |
+
+## Peer Request 
+
+When peer want to know a list of other known peers it should send the message. It has no payload.
+
+## Peer Response 
+
+Indexer responds to the peer request with the following message:
+
+| Field     | Type      | Size                   | Description         |
+|-----------|-----------|------------------------|---------------------|
+| Amount    | uint32    | 4                      | Amount of addresses |
+| Addresses | Address[] | Amount*sizeof(Address) | Peer addresses      |
+
+Note that sizeof(Address) is runtime dependent. You can deduct length of whole addresses array by length of the message in message header.
+
+## Fee request 
+
+The message is sent by client when client desires to know which fee predictions are for the specific currency. 
+
+| Field    | Type     | Size | Description                   |
+|----------|----------|------|-------------------------------|
+| Currency | uint32   | 4    | Currency tag                  |
+| Level    | ubyte    | 1    | Fee level code                |
+
+Level:
+| Tag | Name     | Description                                              |
+|-----|----------|----------------------------------------------------------|
+| 0   | Fast     | The fastest confirmation times. Higher fees than others. |
+| 1   | Moderate | Target confirmation blocks (10 for BTC). Medium speed.   |
+| 2   | Cheap    | The slowest confirmation times but cheapest fees.        |
+
+## Fee response 
+The message is sent as response to fee request. Fields depend on currency tag.
+
+| Field           | Type    | Size | Description                                             |
+|-----------------|---------|------|---------------------------------------------------------|
+| Currency        | uint32  | 4    | Currency tag                                            |
+| Currency == BTC |         |      |                                                         |
+| Conservative    | uint64  | 64   | Amount of currency per byte for conservative prediction |
+| Economical      | uint64  | 64   | Amount of currency per byte for economical prediction   |
+| Currency == _   |         |      |                                                         |
+| Fee             | uint64  | 64   | Amount of currency per byte                             |
+
+## Peer introduce
+
+The way to advertise indexer address across other indexers.
+| Field     | Type      | Size                   | Description         |
+|-----------|-----------|------------------------|---------------------|
+| Amount    | uint32    | 4                      | Amount of addresses |
+| Addresses | Address[] | Amount*sizeof(Address) | Peer addresses      |
+
+Note that sizeof(Address) is runtime dependent. You can deduct length of whole addresses array by length of the message in message header.
+
+## Reject 
+
+If some error occurs the message is sent by other side to inform peer about error:
+| Field   | Type    | Size     | Description                                         |
+|---------|---------|----------|-----------------------------------------------------|
+| Type    | uint32  | 4        | Message ID that triggered the error                 |
+| Code    | uint32  | 4        | Error code unique for each type of errors           |
+| Length  | uint32  | 4        | Size of error message                               |
+| Message | ubyte[] | Length   | Message about the error                             |
+| Data    | ubyte[] | ?        | Additional fields that are specific to error codes. |
+
+Length of the rest data that is specific to error is deducted from length of whole message in the message header.
+
+## Ping
+Ping message to test aliveness of the connection. Server should respond with corresponding pong message.
+
+| Field     | Type      | Size | Description                 |
+|-----------|-----------|------|-----------------------------|
+| Nonce     | ubyte[]   | 8    | Random bytes for nonce      |
+
+## Pong
+Pong message to test aliveness of the connection should contain the same nonce from corresponding ping message.
+
+| Field     | Type      | Size | Description                 |
+|-----------|-----------|------|-----------------------------|
+| Nonce     | ubyte[]   | 8    | Bytes from ping message     |
