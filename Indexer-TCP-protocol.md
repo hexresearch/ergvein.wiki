@@ -61,6 +61,8 @@ Currencies:
 | 9      | TZEC   | Testnet ZCash     |
 | 10     | CPR    | Cypra token       |
 | 11     | TCPR   | Testnet Cypra     |
+| 12     | DASH   | Dash              |
+| 13     | TDASH  | Testnet Dash      |
 
 ## Version ACK 
 
