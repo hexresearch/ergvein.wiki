@@ -194,6 +194,12 @@ If some error occurs the message is sent by other side to inform peer about erro
 
 Length of the rest data that is specific to error is deducted from length of whole message in the message header.
 
+Error codes:
+| Code | Name                 | Messages | Description                            |
+|------|----------------------|----------|----------------------------------------|
+| 0    | MessageHeaderParsing | Any      | Error when parsing header of message   |
+| 1    | MessageParsing       | Any      | Error when parsing body of message     |
+
 ## Ping
 Ping message to test aliveness of the connection. Server should respond with corresponding pong message.
 
