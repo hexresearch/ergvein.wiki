@@ -145,31 +145,50 @@ Note that sizeof(Address) is runtime dependent. You can deduct length of whole a
 
 ## Fee request 
 
-The message is sent by client when client desires to know which fee predictions are for the specific currency. 
+The message is sent by client when client desires to know which fee predictions are for specific currencies. 
 
-| Field    | Type     | Size | Description                   |
-|----------|----------|------|-------------------------------|
-| Currency | uint32   | 4    | Currency tag                  |
-| Level    | ubyte    | 1    | Fee level code                |
-
-Level:
-| Tag | Name     | Description                                              |
-|-----|----------|----------------------------------------------------------|
-| 0   | Fast     | The fastest confirmation times. Higher fees than others. |
-| 1   | Moderate | Target confirmation blocks (10 for BTC). Medium speed.   |
-| 2   | Cheap    | The slowest confirmation times but cheapest fees.        |
+| Field       | Type       | Size                           | Description                   |
+|-------------|------------|--------------------------------|-------------------------------|
+| CurrencyLen | uint32     | 4                              | Amount of currencies          |
+| Currencies  | Currency[] | CurrencyLen * sizeof(Currency) | Fee level code                |
 
 ## Fee response 
-The message is sent as response to fee request. Fields depend on currency tag.
+The message is sent as response to fee request.
 
+| Field           | Type      | Size     | Description                                             |
+|-----------------|-----------|----------|---------------------------------------------------------|
+| Amount          | uint32    | 4        | Amount of FeeResps                                      |
+| Fees            | FeeResp[] | variable | Fee responses                                           |
+
+
+FeeResp. Exact message layout depends on the currency tag. First 4 bytes is always the currency tag
+
+Message for BTC/TBCT
 | Field           | Type    | Size | Description                                             |
 |-----------------|---------|------|---------------------------------------------------------|
 | Currency        | uint32  | 4    | Currency tag                                            |
-| Currency == BTC |         |      |                                                         |
-| Conservative    | uint64  | 64   | Amount of currency per byte for conservative prediction |
-| Economical      | uint64  | 64   | Amount of currency per byte for economical prediction   |
-| Currency == _   |         |      |                                                         |
-| Fee             | uint64  | 64   | Amount of currency per byte                             |
+| FeeFastCons     | uint64  | 64   | satoshi/vbyte for Fast level, conservative estimation   |
+| FeeFastEcon     | uint64  | 64   | satoshi/vbyte for Fast level, economical estimation     |
+| FeeModerateCons | uint64  | 64   | satoshi/vbyte for Moderate level, conservative estim.   |
+| FeeModerateEcon | uint64  | 64   | satoshi/vbyte for Moderate level, economical estimation |
+| FeeCheapCons    | uint64  | 64   | satoshi/vbyte for Cheap level, conservative estimation  |
+| FeeCheapEcon    | uint64  | 64   | satoshi/vbyte for Cheap level, economical estimation    |
+
+At the moment we have specific format only for BTC/TBTC. Any other currency uses generic message
+| Field           | Type    | Size | Description                                             |
+|-----------------|---------|------|---------------------------------------------------------|
+| Currency        | uint32  | 4    | Currency tag                                            |
+| FeeFast         | uint64  | 64   | Amount of currency for Fast level                       |
+| FeeModerate     | uint64  | 64   | Amount of currency for Moderate level                   |
+| FeeCheap        | uint64  | 64   | Amount of currency for Cheap level                      |
+
+
+Levels description:
+| Name     | Description                                              |
+|----------|----------------------------------------------------------|
+| Fast     | The fastest confirmation times. Higher fees than others. |
+| Moderate | Target confirmation blocks (10 for BTC). Medium speed.   |
+| Cheap    | The slowest confirmation times but cheapest fees.        |
 
 ## Peer introduce
 
