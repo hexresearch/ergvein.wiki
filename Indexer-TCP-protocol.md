@@ -24,6 +24,8 @@ Message types:
 | 10         | Reject           |
 | 11         | Ping             |
 | 12         | Pong             |
+| 13         | Rates Request    |
+| 14         | Rates Response   |
 
 ## Version 
 
@@ -167,20 +169,20 @@ Message for BTC/TBCT
 | Field           | Type    | Size | Description                                             |
 |-----------------|---------|------|---------------------------------------------------------|
 | Currency        | uint32  | 4    | Currency tag                                            |
-| FeeFastCons     | uint64  | 64   | satoshi/vbyte for Fast level, conservative estimation   |
-| FeeFastEcon     | uint64  | 64   | satoshi/vbyte for Fast level, economical estimation     |
-| FeeModerateCons | uint64  | 64   | satoshi/vbyte for Moderate level, conservative estim.   |
-| FeeModerateEcon | uint64  | 64   | satoshi/vbyte for Moderate level, economical estimation |
-| FeeCheapCons    | uint64  | 64   | satoshi/vbyte for Cheap level, conservative estimation  |
-| FeeCheapEcon    | uint64  | 64   | satoshi/vbyte for Cheap level, economical estimation    |
+| FeeFastCons     | uint64  | 4    | satoshi/vbyte for Fast level, conservative estimation   |
+| FeeFastEcon     | uint64  | 4    | satoshi/vbyte for Fast level, economical estimation     |
+| FeeModerateCons | uint64  | 4    | satoshi/vbyte for Moderate level, conservative estim.   |
+| FeeModerateEcon | uint64  | 4    | satoshi/vbyte for Moderate level, economical estimation |
+| FeeCheapCons    | uint64  | 4    | satoshi/vbyte for Cheap level, conservative estimation  |
+| FeeCheapEcon    | uint64  | 4    | satoshi/vbyte for Cheap level, economical estimation    |
 
 At the moment we have specific format only for BTC/TBTC. Any other currency uses generic message
 | Field           | Type    | Size | Description                                             |
 |-----------------|---------|------|---------------------------------------------------------|
 | Currency        | uint32  | 4    | Currency tag                                            |
-| FeeFast         | uint64  | 64   | Amount of currency for Fast level                       |
-| FeeModerate     | uint64  | 64   | Amount of currency for Moderate level                   |
-| FeeCheap        | uint64  | 64   | Amount of currency for Cheap level                      |
+| FeeFast         | uint64  | 6    | Amount of currency for Fast level                       |
+| FeeModerate     | uint64  | 6    | Amount of currency for Moderate level                   |
+| FeeCheap        | uint64  | 6    | Amount of currency for Cheap level                      |
 
 
 Levels description:
@@ -232,3 +234,52 @@ Pong message to test aliveness of the connection should contain the same nonce f
 | Field     | Type      | Size | Description                 |
 |-----------|-----------|------|-----------------------------|
 | Nonce     | ubyte[]   | 8    | Bytes from ping message     |
+
+## Rates Request
+
+Rates Request
+| Field      | Type        | Size                | Description        |
+|------------|-------------|---------------------|--------------------|
+| Amount     | uint32      | 4                   | Amount of elements |
+| RateReqEls | RateReqEl[] | Variable            | Request currencies |
+
+Field types:
+
+RateReqEl
+| Field      | Type        | Size                | Description        |
+|------------|-------------|---------------------|--------------------|
+| Currency   | uint32      | 4                   | Currency tag       |
+| Amount     | uint32      | 4                   | Amount of fiats    |
+| Fiats      | Fiat[]      | Amount*sizeof(Fiat) | Peer addresses     |
+
+Fiat
+| Field      | Type        | Size                | Description        |
+|------------|-------------|---------------------|--------------------|
+| Fiat       | uint32      | 4                   | Fiat tag           | 
+
+## Rates Response
+
+Rates Response
+| Field        | Type          | Size        | Description            |
+|--------------|---------------|-------------|------------------------|
+| Amount       | uint32        | 4           | Amount of elements     |
+| RatesRespEls | RatesRespEl[] | Variable    | Rates                  |
+
+RatesRespEl
+| Field        | Type          | Size        | Description            |
+|--------------|---------------|-------------|------------------------|
+| Currency     | uint32        | 4           | Currency tag           |
+| Amount       | uint32        | 4           | Amount of pairs        |
+| Pairs        | FiatDouble[]  | Amount * 20 | Rates for the Currency |
+
+FiatDouble
+| Field        | Type          | Size        | Description            |
+|--------------|---------------|-------------|------------------------|
+| Fiat         | uint32        | 4           | Fiat tag               |
+| Double       | Double        | 16          | The rate as double     |
+
+Double is stored as two 8 byte words
+| Field        | Type          | Size        | Description            |
+|--------------|---------------|-------------|------------------------|
+| Coefficient  | uint64        | 8           | Coefficient            |
+| Base         | uint64        | 8           | Base 10 exponent       |
