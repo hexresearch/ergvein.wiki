@@ -216,10 +216,13 @@ If some error occurs the message is sent by other side to inform peer about erro
 Length of the rest data that is specific to error is deducted from length of whole message in the message header.
 
 Error codes:
-| Code | Name                 | Messages | Description                            |
-|------|----------------------|----------|----------------------------------------|
-| 0    | MessageHeaderParsing | Any      | Error when parsing header of message   |
-| 1    | MessageParsing       | Any      | Error when parsing body of message     |
+| Code | Name                 | Messages | Description                                      |
+|------|----------------------|----------|--------------------------------------------------|
+| 0    | MessageHeaderParsing | Any      | Error when parsing header of message             |
+| 1    | MessageParsing       | Any      | Error when parsing body of message               |
+| 2    | InternalServerError  | Any      | Error that is on server side                     |
+| 3    | ZeroBytesReceived    | Any      | Got zero bytes when expected a header or payload |
+| 4    | VersionNotSupported  | Version  | Server doesn't support given version of protocol |
 
 ## Ping
 Ping message to test aliveness of the connection. Server should respond with corresponding pong message.
