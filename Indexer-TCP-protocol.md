@@ -288,6 +288,6 @@ FiatRate
 | Field        | Type          | Size        | Description             |
 |--------------|---------------|-------------|-------------------------|
 | Fiat         | uint32        | 4           | Fiat tag                |
-| Double       | fixed64       | 8           | The rate as fixed point |
+| Rate         | fixed64       | 8           | The rate as fixed point |
 
-For all currently supported fiats we use fixed point with 2 decimals after point.
+For all currently supported fiats we use fixed point with 2 decimals after point, thus we use 7 bits for fractional part.
