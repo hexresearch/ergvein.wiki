@@ -34,11 +34,13 @@ When client connects to indexer it has to immediately send version message. The 
 Version message:
 | Field      | Type      | Size                           | Description                                                                                                                   |
 |------------|-----------|--------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
-| Version    | uint32    | 4                              | Version number                                                                                                                |
+| Version    | uint32    | 4                              | Version number (encoding see below)                                                                                                             |
 | Time       | uint64    | 8                              | UNIX timestamp in seconds                                                                                                     |
 | Nonce      | uint64    | 8                              | Node random nonce, randomly generated every time a version message is sent. This nonce is used to detect connections to self. |
 | Currencies | uint32    | 4                              | Amount of currencies blocks following the field. For clients it is 0.                                                         |
 | ScanBlocks | ScanBlock | Currencies*sizeof(ScanBlock) | Information about each supported currency                                                                                     |
+
+Version is encoded as big endian 32 bit word as 10 bits major version, 10 bits minor version and 10 bits patch version, last 2 are reserved. Example: `1.2.4` is encoded as `0b0000000100_0000000010_0000000001_00` word and then encoded in big endian order.
 
 ScanBlock:
 | Field      | Type     | Size | Description                       |
