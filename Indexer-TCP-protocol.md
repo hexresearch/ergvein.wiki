@@ -284,7 +284,7 @@ RatesRespEl
 | Amount       | uint32        | 4           | Amount of pairs        |
 | Rates        | FiatRate[]    | Amount * 12 | Rates for the Currency |
 
-FiatDouble
+FiatRate
 | Field        | Type          | Size        | Description             |
 |--------------|---------------|-------------|-------------------------|
 | Fiat         | uint32        | 4           | Fiat tag                |
