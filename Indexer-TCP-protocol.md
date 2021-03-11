@@ -171,20 +171,20 @@ Message for BTC/TBCT
 | Field           | Type    | Size | Description                                             |
 |-----------------|---------|------|---------------------------------------------------------|
 | Currency        | uint32  | 4    | Currency tag                                            |
-| FeeFastCons     | uint64  | 4    | satoshi/vbyte for Fast level, conservative estimation   |
-| FeeFastEcon     | uint64  | 4    | satoshi/vbyte for Fast level, economical estimation     |
-| FeeModerateCons | uint64  | 4    | satoshi/vbyte for Moderate level, conservative estim.   |
-| FeeModerateEcon | uint64  | 4    | satoshi/vbyte for Moderate level, economical estimation |
-| FeeCheapCons    | uint64  | 4    | satoshi/vbyte for Cheap level, conservative estimation  |
-| FeeCheapEcon    | uint64  | 4    | satoshi/vbyte for Cheap level, economical estimation    |
+| FeeFastCons     | uint64  | 8    | satoshi/vbyte for Fast level, conservative estimation   |
+| FeeFastEcon     | uint64  | 8    | satoshi/vbyte for Fast level, economical estimation     |
+| FeeModerateCons | uint64  | 8    | satoshi/vbyte for Moderate level, conservative estim.   |
+| FeeModerateEcon | uint64  | 8    | satoshi/vbyte for Moderate level, economical estimation |
+| FeeCheapCons    | uint64  | 8    | satoshi/vbyte for Cheap level, conservative estimation  |
+| FeeCheapEcon    | uint64  | 8    | satoshi/vbyte for Cheap level, economical estimation    |
 
 At the moment we have specific format only for BTC/TBTC. Any other currency uses generic message
 | Field           | Type    | Size | Description                                             |
 |-----------------|---------|------|---------------------------------------------------------|
 | Currency        | uint32  | 4    | Currency tag                                            |
-| FeeFast         | uint64  | 6    | Amount of currency for Fast level                       |
-| FeeModerate     | uint64  | 6    | Amount of currency for Moderate level                   |
-| FeeCheap        | uint64  | 6    | Amount of currency for Cheap level                      |
+| FeeFast         | uint64  | 8    | Amount of currency for Fast level                       |
+| FeeModerate     | uint64  | 8    | Amount of currency for Moderate level                   |
+| FeeCheap        | uint64  | 8    | Amount of currency for Cheap level                      |
 
 
 Levels description:
