@@ -262,6 +262,13 @@ Fiat
 |------------|-------------|---------------------|--------------------|
 | Fiat       | uint32      | 4                   | Fiat tag           | 
 
+Fiat tags:
+| Value      | Name        |
+|------------|-------------|
+| 0          | USD         |
+| 1          | EUR         |
+| 2          | RUB         |
+
 ## Rates Response
 
 Rates Response
