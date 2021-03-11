@@ -282,16 +282,11 @@ RatesRespEl
 |--------------|---------------|-------------|------------------------|
 | Currency     | uint32        | 4           | Currency tag           |
 | Amount       | uint32        | 4           | Amount of pairs        |
-| Pairs        | FiatDouble[]  | Amount * 20 | Rates for the Currency |
+| Pairs        | FiatDouble[]  | Amount * 12 | Rates for the Currency |
 
 FiatDouble
 | Field        | Type          | Size        | Description            |
 |--------------|---------------|-------------|------------------------|
 | Fiat         | uint32        | 4           | Fiat tag               |
-| Double       | Double        | 16          | The rate as double     |
+| Double       | double        | 8           | The rate as double     |
 
-Double is stored as two 8 byte words
-| Field        | Type          | Size        | Description            |
-|--------------|---------------|-------------|------------------------|
-| Coefficient  | uint64        | 8           | Coefficient            |
-| Base         | uint64        | 8           | Base 10 exponent       |
