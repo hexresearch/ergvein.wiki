@@ -282,11 +282,12 @@ RatesRespEl
 |--------------|---------------|-------------|------------------------|
 | Currency     | uint32        | 4           | Currency tag           |
 | Amount       | uint32        | 4           | Amount of pairs        |
-| Pairs        | FiatDouble[]  | Amount * 12 | Rates for the Currency |
+| Rates        | FiatRate[]    | Amount * 12 | Rates for the Currency |
 
 FiatDouble
-| Field        | Type          | Size        | Description            |
-|--------------|---------------|-------------|------------------------|
-| Fiat         | uint32        | 4           | Fiat tag               |
-| Double       | double        | 8           | The rate as double     |
+| Field        | Type          | Size        | Description             |
+|--------------|---------------|-------------|-------------------------|
+| Fiat         | uint32        | 4           | Fiat tag                |
+| Double       | fixed64       | 8           | The rate as fixed point |
 
+For all currently supported fiats we use fixed point with 2 decimals after point.
