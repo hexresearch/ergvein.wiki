@@ -1,4 +1,4 @@
-All values are in little endian exception for network addresses that are encoded in big endian.
+All values are in little endian exception for network addresses and version field that are encoded in big endian.
 
 Every message has the following format:
 
