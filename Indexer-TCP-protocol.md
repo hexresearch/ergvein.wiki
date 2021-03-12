@@ -130,17 +130,20 @@ Length of block id (block hash) is currency specific. For BTC it is 32 bytes.
 
 | Field   | Type    | Size              | Description                                        |
 |---------|---------|-------------------|----------------------------------------------------|
-| Type    | ubyte   | 1                 | Tag of address type (IPV6, IPV4)                   |
-| Port    | uint16  | 2                 | Port number of the address                         |
+| Type    | ubyte   | 1                 | Tag of address type (IPV6, IPV4, Onion)            |
+| Port    | uint16  | 2                 | Port number of the address. If not onion address   |
 | Address | ubyte[] | AddressSize(Type) | Address bytes which format depends on the Type tag |
 
 Note that address is encoded in big endian.
 
 Type tag:
-| Tag | Name | AddressSize |
-|-----|------|-------------|
-| 0   | IPV4 | 4           |
-| 1   | IPV6 | 16          |
+| Tag | Name      | AddressSize |
+|-----|-----------|-------------|
+| 0   | IPV4      | 4           |
+| 1   | IPV6      | 16          |
+| 2   | Onion V3  | 56          |
+
+Port number is missing in onion addresses.
 
 ## Peer Request 
 
