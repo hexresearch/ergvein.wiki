@@ -1,12 +1,16 @@
 All values are in little endian exception for network addresses and version field that are encoded in big endian.
 
+Length fields usually encoded as (variable length interger](https://en.bitcoin.it/wiki/Protocol_documentation#Variable_length_integer and below is marked by VarInt.
+
 Every message has the following format:
 
 | Field   | Type    | Size     | Description                               |
 |---------|---------|----------|-------------------------------------------|
-| Type    | uint32  | 4        | Message ID that defines format of payload |
-| Length  | uint32  | 4        | Size of payload in bytes                  |
+| Type    | uint32  | VarInt   | Message ID that defines format of payload |
+| Length  | uint32  | VarInt   | Size of payload in bytes                  |
 | Payload | ubyte[] | Length   | Rest part of the message                  |
+
+Maximum payload size is 10 megabytes.
 
 Message types:
 | Message ID | Name             |
@@ -37,18 +41,18 @@ Version message:
 | Version    | uint32    | 4                              | Version number (encoding see below)                                                                                                             |
 | Time       | uint64    | 8                              | UNIX timestamp in seconds                                                                                                     |
 | Nonce      | uint64    | 8                              | Node random nonce, randomly generated every time a version message is sent. This nonce is used to detect connections to self. |
-| Currencies | uint32    | 4                              | Amount of currencies blocks following the field. For clients it is 0.                                                         |
+| Currencies | uint32    | VarInt                         | Amount of currencies blocks following the field. For clients it is 0.                                                         |
 | ScanBlocks | ScanBlock | Currencies*sizeof(ScanBlock) | Information about each supported currency                                                                                     |
 
 Version is encoded as big endian 32 bit word as 10 bits major version, 10 bits minor version and 10 bits patch version, last 2 are reserved. Example: `1.2.4` is encoded as `0b0000000100_0000000010_0000000001_00` word and then encoded in big endian order. Version format is same as for `ScanBlock` and for `Version` message. 
 
 ScanBlock:
-| Field      | Type     | Size | Description                       |
-|------------|----------|------|-----------------------------------|
-| Currency   | uint32   | 4    | Currency tag                      |
-| Version    | uint32   | 4    | Version of filters format         |
-| ScanHeight | uint64   | 8    | Last height scanned by the server |
-| Height     | uint64   | 8    | Actual height known by the server |
+| Field      | Type     | Size   | Description                       |
+|------------|----------|--------|-----------------------------------|
+| Currency   | uint32   | VarInt | Currency tag                      |
+| Version    | uint32   | 4      | Version of filters format         |
+| ScanHeight | uint64   | VarInt | Last height scanned by the server |
+| Height     | uint64   | VarInt | Actual height known by the server |
 
 Currencies:
 | Tag    | Code   | Currency          |
@@ -76,21 +80,23 @@ No payload. Sent in response for version message if the version is accepted by t
 
 When peer need a range of filters it has to send the message. Server should return from 0 to min (server_max_amount, amount) of filters in filters response message.
 
-| Field    | Type     | Size | Description                         |
-|----------|----------|------|-------------------------------------|
-| Currency | uint32   | 4    | Currency tag                        |
-| Start    | uint64   | 8    | Start height of filters             |
-| Amount   | uint32   | 4    | Amount of filters to expect at most |
+| Field    | Type     | Size   | Description                         |
+|----------|----------|--------|-------------------------------------|
+| Currency | uint32   | VarInt | Currency tag                        |
+| Start    | uint64   | VarInt | Start height of filters             |
+| Amount   | uint32   | VarInt | Amount of filters to expect at most |
+
+Maximum amount of filters is `2000`.
 
 ## Filters Response 
 
 Indexer can truncate response to the maximum amount of filters. Minimum maximum is 100 and recommended is 1000 for BTC.
 
-| Field    | Type     | Size | Description                   |
-|----------|----------|------|-------------------------------|
-| Currency | uint32   | 4    | Currency tag                        |
-| Amount   | uint32   | 4    | Amount of filters in response |
-| Filters  | Filters  | ?    | GZIP encoded bytes of Filters |
+| Field    | Type     | Size   | Description                   |
+|----------|----------|--------|-------------------------------|
+| Currency | uint32   | VarInt | Currency tag                  |
+| Amount   | uint32   | VarInt | Amount of filters in response |
+| Filters  | Filters  | ?      | GZIP encoded bytes of Filters |
 
 Length of filters block is deducted from total length of message.
 
@@ -98,9 +104,9 @@ Filters block format after decompression consists of many Filter records:
 
 | Field         | Type    | Size          | Description              |
 |---------------|---------|---------------|--------------------------|
-| BlockIdLength | uint32  | 4             | Length of block hash     |
+| BlockIdLength | uint32  | VarInt        | Length of block hash     |
 | BlockId       | ubyte[] | BlockIdLength | Block hash of the filter |
-| Length        | uint32  | 4             | Size in bytes of filter  |
+| Length        | uint32  | VarInt        | Size in bytes of filter  |
 | Filter        | ubyte[] | Length        | Raw bytes of filter      |
 
 ## Filter Event 
@@ -109,11 +115,11 @@ When indexer scan new block it announce it to all connected peers with the follo
 
 | Field         | Type    | Size          | Description              |
 |---------------|---------|---------------|--------------------------|
-| Currency      | uint32  | 4             | Currency tag             |
-| Height        | uint64  | 8             | Height of the filter     |
-| BlockIdLength | uint32  | 4             | Length of block hash     |
+| Currency      | uint32  | VarInt        | Currency tag             |
+| Height        | uint64  | VarInt        | Height of the filter     |
+| BlockIdLength | uint32  | VarInt        | Length of block hash     |
 | BlockId       | ubyte[] | BlockIdLength | Block hash of the filter |
-| Length        | uint32  | 4             | Size in bytes of filter  |
+| Length        | uint32  | VarInt        | Size in bytes of filter  |
 | Filter        | ubyte[] | Length        | Raw bytes of filter      |
 
 ## Address record
@@ -142,7 +148,7 @@ Indexer responds to the peer request with the following message:
 
 | Field     | Type      | Size                   | Description         |
 |-----------|-----------|------------------------|---------------------|
-| Amount    | uint32    | 4                      | Amount of addresses |
+| Amount    | uint32    | VarInt                 | Amount of addresses |
 | Addresses | Address[] | Amount*sizeof(Address) | Peer addresses      |
 
 Note that sizeof(Address) is runtime dependent. You can deduct length of whole addresses array by length of the message in message header.
@@ -153,7 +159,7 @@ The message is sent by client when client desires to know which fee predictions 
 
 | Field       | Type       | Size                           | Description                   |
 |-------------|------------|--------------------------------|-------------------------------|
-| CurrencyLen | uint32     | 4                              | Amount of currencies          |
+| CurrencyLen | uint32     | VarInt                         | Amount of currencies          |
 | Currencies  | Currency[] | CurrencyLen * sizeof(Currency) | Fee level code                |
 
 ## Fee response 
@@ -161,30 +167,30 @@ The message is sent as response to fee request.
 
 | Field           | Type      | Size     | Description                                             |
 |-----------------|-----------|----------|---------------------------------------------------------|
-| Amount          | uint32    | 4        | Amount of FeeResps                                      |
+| Amount          | uint32    | VarInt   | Amount of FeeResps                                      |
 | Fees            | FeeResp[] | variable | Fee responses                                           |
 
 
 FeeResp. Exact message layout depends on the currency tag. First 4 bytes is always the currency tag
 
 Message for BTC/TBCT
-| Field           | Type    | Size | Description                                             |
-|-----------------|---------|------|---------------------------------------------------------|
-| Currency        | uint32  | 4    | Currency tag                                            |
-| FeeFastCons     | uint64  | 8    | satoshi/vbyte for Fast level, conservative estimation   |
-| FeeFastEcon     | uint64  | 8    | satoshi/vbyte for Fast level, economical estimation     |
-| FeeModerateCons | uint64  | 8    | satoshi/vbyte for Moderate level, conservative estim.   |
-| FeeModerateEcon | uint64  | 8    | satoshi/vbyte for Moderate level, economical estimation |
-| FeeCheapCons    | uint64  | 8    | satoshi/vbyte for Cheap level, conservative estimation  |
-| FeeCheapEcon    | uint64  | 8    | satoshi/vbyte for Cheap level, economical estimation    |
+| Field           | Type    | Size   | Description                                             |
+|-----------------|---------|--------|---------------------------------------------------------|
+| Currency        | uint32  | VarInt | Currency tag                                            |
+| FeeFastCons     | uint64  | VarInt | satoshi/vbyte for Fast level, conservative estimation   |
+| FeeFastEcon     | uint64  | VarInt | satoshi/vbyte for Fast level, economical estimation     |
+| FeeModerateCons | uint64  | VarInt | satoshi/vbyte for Moderate level, conservative estim.   |
+| FeeModerateEcon | uint64  | VarInt | satoshi/vbyte for Moderate level, economical estimation |
+| FeeCheapCons    | uint64  | VarInt | satoshi/vbyte for Cheap level, conservative estimation  |
+| FeeCheapEcon    | uint64  | VarInt | satoshi/vbyte for Cheap level, economical estimation    |
 
 At the moment we have specific format only for BTC/TBTC. Any other currency uses generic message
-| Field           | Type    | Size | Description                                             |
-|-----------------|---------|------|---------------------------------------------------------|
-| Currency        | uint32  | 4    | Currency tag                                            |
-| FeeFast         | uint64  | 8    | Amount of currency for Fast level                       |
-| FeeModerate     | uint64  | 8    | Amount of currency for Moderate level                   |
-| FeeCheap        | uint64  | 8    | Amount of currency for Cheap level                      |
+| Field           | Type    | Size   | Description                                             |
+|-----------------|---------|--------|---------------------------------------------------------|
+| Currency        | uint32  | VarInt | Currency tag                                            |
+| FeeFast         | uint64  | VarInt | Amount of currency for Fast level                       |
+| FeeModerate     | uint64  | VarInt | Amount of currency for Moderate level                   |
+| FeeCheap        | uint64  | VarInt | Amount of currency for Cheap level                      |
 
 
 Levels description:
@@ -199,7 +205,7 @@ Levels description:
 The way to advertise indexer address across other indexers.
 | Field     | Type      | Size                   | Description         |
 |-----------|-----------|------------------------|---------------------|
-| Amount    | uint32    | 4                      | Amount of addresses |
+| Amount    | uint32    | VarInt                 | Amount of addresses |
 | Addresses | Address[] | Amount*sizeof(Address) | Peer addresses      |
 
 Note that sizeof(Address) is runtime dependent. You can deduct length of whole addresses array by length of the message in message header.
@@ -209,10 +215,10 @@ Note that sizeof(Address) is runtime dependent. You can deduct length of whole a
 If some error occurs the message is sent by other side to inform peer about error:
 | Field   | Type    | Size     | Description                                         |
 |---------|---------|----------|-----------------------------------------------------|
-| Type    | uint32  | 4        | Message ID that triggered the error                 |
-| Code    | uint32  | 4        | Error code unique for each type of errors           |
-| Length  | uint32  | 4        | Size of error message                               |
-| Message | ubyte[] | Length   | Message about the error                             |
+| Type    | uint32  | VarInt   | Message ID that triggered the error                 |
+| Code    | uint32  | VarInt   | Error code unique for each type of errors           |
+| Length  | uint32  | VarInt   | Size of error message                               |
+| Message | ubyte[] | Length   | Message about the error. UTF8                       |
 | Data    | ubyte[] | ?        | Additional fields that are specific to error codes. |
 
 Length of the rest data that is specific to error is deducted from length of whole message in the message header.
@@ -245,7 +251,7 @@ Pong message to test aliveness of the connection should contain the same nonce f
 Rates Request
 | Field      | Type        | Size                | Description        |
 |------------|-------------|---------------------|--------------------|
-| Amount     | uint32      | 4                   | Amount of elements |
+| Amount     | uint32      | VarInt              | Amount of elements |
 | RateReqEls | RateReqEl[] | Variable            | Request currencies |
 
 Field types:
@@ -253,14 +259,14 @@ Field types:
 RateReqEl
 | Field      | Type        | Size                | Description        |
 |------------|-------------|---------------------|--------------------|
-| Currency   | uint32      | 4                   | Currency tag       |
-| Amount     | uint32      | 4                   | Amount of fiats    |
+| Currency   | uint32      | VarInt              | Currency tag       |
+| Amount     | uint32      | VarInt              | Amount of fiats    |
 | Fiats      | Fiat[]      | Amount*sizeof(Fiat) | Peer addresses     |
 
 Fiat
 | Field      | Type        | Size                | Description        |
 |------------|-------------|---------------------|--------------------|
-| Fiat       | uint32      | 4                   | Fiat tag           | 
+| Fiat       | uint32      | VarInt              | Fiat tag           | 
 
 Fiat tags:
 | Value      | Name        |
@@ -274,20 +280,20 @@ Fiat tags:
 Rates Response
 | Field        | Type          | Size        | Description            |
 |--------------|---------------|-------------|------------------------|
-| Amount       | uint32        | 4           | Amount of elements     |
+| Amount       | uint32        | VarInt      | Amount of elements     |
 | RatesRespEls | RatesRespEl[] | Variable    | Rates                  |
 
 RatesRespEl
 | Field        | Type          | Size        | Description            |
 |--------------|---------------|-------------|------------------------|
-| Currency     | uint32        | 4           | Currency tag           |
-| Amount       | uint32        | 4           | Amount of pairs        |
+| Currency     | uint32        | VarInt      | Currency tag           |
+| Amount       | uint32        | VarInt      | Amount of pairs        |
 | Rates        | FiatRate[]    | Amount * 12 | Rates for the Currency |
 
 FiatRate
 | Field        | Type          | Size        | Description             |
 |--------------|---------------|-------------|-------------------------|
-| Fiat         | uint32        | 4           | Fiat tag                |
+| Fiat         | uint32        | VarInt      | Fiat tag                |
 | Rate         | fixed64       | 8           | The rate as fixed point |
 
 For all currently supported fiats we use fixed point with 2 decimals after point, thus we use 7 bits for fractional part.
