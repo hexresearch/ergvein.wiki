@@ -104,25 +104,27 @@ Length of filters block is deducted from total length of message.
 
 Filters block format after decompression consists of many Filter records:
 
-| Field         | Type    | Size          | Description              |
-|---------------|---------|---------------|--------------------------|
-| BlockIdLength | uint32  | VarInt        | Length of block hash     |
-| BlockId       | ubyte[] | BlockIdLength | Block hash of the filter |
-| Length        | uint32  | VarInt        | Size in bytes of filter  |
-| Filter        | ubyte[] | Length        | Raw bytes of filter      |
+| Field         | Type    | Size              | Description              |
+|---------------|---------|-------------------|--------------------------|
+| BlockId       | ubyte[] | Currency specific | Block hash of the filter |
+| Length        | uint32  | VarInt            | Size in bytes of filter  |
+| Filter        | ubyte[] | Length            | Raw bytes of filter      |
+
+Length of block id (block hash) is currency specific. For BTC it is 32 bytes.
 
 ## Filter Event 
 
 When indexer scan new block it announce it to all connected peers with the following message:
 
-| Field         | Type    | Size          | Description              |
-|---------------|---------|---------------|--------------------------|
-| Currency      | uint32  | VarInt        | Currency tag             |
-| Height        | uint64  | VarInt        | Height of the filter     |
-| BlockIdLength | uint32  | VarInt        | Length of block hash     |
-| BlockId       | ubyte[] | BlockIdLength | Block hash of the filter |
-| Length        | uint32  | VarInt        | Size in bytes of filter  |
-| Filter        | ubyte[] | Length        | Raw bytes of filter      |
+| Field         | Type    | Size              | Description              |
+|---------------|---------|-------------------|--------------------------|
+| Currency      | uint32  | VarInt            | Currency tag             |
+| Height        | uint64  | VarInt            | Height of the filter     |
+| BlockId       | ubyte[] | Currency specific | Block hash of the filter |
+| Length        | uint32  | VarInt            | Size in bytes of filter  |
+| Filter        | ubyte[] | Length            | Raw bytes of filter      |
+
+Length of block id (block hash) is currency specific. For BTC it is 32 bytes.
 
 ## Address record
 
