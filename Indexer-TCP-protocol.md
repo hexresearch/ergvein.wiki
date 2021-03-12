@@ -33,6 +33,8 @@ Message types:
 
 ## Version 
 
+Current version is `2.0.0`. 
+
 When client connects to indexer it has to immediately send version message. The same does indexer.
 
 Version message:
