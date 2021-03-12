@@ -10,7 +10,7 @@ Every message has the following format:
 | Length  | uint32  | VarInt   | Size of payload in bytes                  |
 | Payload | ubyte[] | Length   | Rest part of the message                  |
 
-Maximum payload size is 10 megabytes.
+Maximum payload size is 10 megabytes. If message doesn't have payload, length field is missing.
 
 Message types:
 | Message ID | Name             |
