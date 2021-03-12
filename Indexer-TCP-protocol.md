@@ -1,6 +1,6 @@
 All values are in little endian exception for network addresses and version field that are encoded in big endian.
 
-Length fields usually encoded as (variable length interger](https://en.bitcoin.it/wiki/Protocol_documentation#Variable_length_integer and below is marked by VarInt.
+Length fields usually encoded as [variable length interger](https://en.bitcoin.it/wiki/Protocol_documentation#Variable_length_integer and below is marked by VarInt.
 
 Every message has the following format:
 
