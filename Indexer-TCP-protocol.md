@@ -40,7 +40,7 @@ Version message:
 | Currencies | uint32    | 4                              | Amount of currencies blocks following the field. For clients it is 0.                                                         |
 | ScanBlocks | ScanBlock | Currencies*sizeof(ScanBlock) | Information about each supported currency                                                                                     |
 
-Version is encoded as big endian 32 bit word as 10 bits major version, 10 bits minor version and 10 bits patch version, last 2 are reserved. Example: `1.2.4` is encoded as `0b0000000100_0000000010_0000000001_00` word and then encoded in big endian order. Version format is same as for `ScanBlock` and for `Version` message.
+Version is encoded as big endian 32 bit word as 10 bits major version, 10 bits minor version and 10 bits patch version, last 2 are reserved. Example: `1.2.4` is encoded as `0b0000000100_0000000010_0000000001_00` word and then encoded in big endian order. Version format is same as for `ScanBlock` and for `Version` message. 
 
 ScanBlock:
 | Field      | Type     | Size | Description                       |
