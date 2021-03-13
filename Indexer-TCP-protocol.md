@@ -303,4 +303,4 @@ FiatRate
 | Fiat         | uint32        | VarInt      | Fiat tag                |
 | Rate         | fixed64       | 8           | The rate as fixed point |
 
-For all currently supported fiats we use fixed point with 2 decimals after point. Exchange rate `65000.24` is presented as `6400024` decimal.
+For all currently supported fiats we use fixed point with 2 decimals after point. Exchange rate `65000.24` is presented as `6500024` decimal.
