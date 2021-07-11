@@ -34,18 +34,10 @@ This message is sent by the server in response to `GetFullFilter` message. The w
 
 #### Payload
 
-| Field       | Type       | Size | Description                   |
-|-------------|------------|------|-------------------------------|
-| Filter      | MemFilter  | ?    | GZIP encoded bytes of Filters |
-
-#### MemFilter
-
-`MemFilter` is used in several messages.
-
-| Field       | Type    | Size   | Description                   |
-|-------------|---------|--------|-------------------------------|
-| Length      | uint32  | VarInt |                               |
-| Filter      | ubyte[] | Length | GZIP encoded bytes of Filters |
+| Field  | Type    | Size   | Description                   |
+|--------|---------|--------|-------------------------------|
+| Length | uint32  | VarInt | Length of the filter          |
+| Filter | ubyte[] | Length | GZIP encoded bytes of Filters |
 
 ## GetMemFilters
 
@@ -66,10 +58,11 @@ Sent in response to `GetMemFilters`. The payload contains a list (a map) of filt
 
 ### FilterPrefPair
 
-| Field    | Type      | Size | Description                  |
-|----------|-----------|------|------------------------------|
-| TxPrefix | ubyte[]   | 2    | TxPrefix for the filter      |
-| Filter   | MemFilter | ?    | GZIP encoded bytes of Filter |
+| Field    | Type    | Size   | Description                   |
+|----------|---------|--------|-------------------------------|
+| TxPrefix | ubyte[] | 2      | TxPrefix for the filter       |
+| Length   | uint32  | VarInt | Length of the filter          |
+| Filter   | ubyte[] | Length | GZIP encoded bytes of Filters |
 
 ## GetMempool
 
@@ -98,6 +91,7 @@ To save traffic, each chunk is compressed with GZIP
 |--------|----------|--------|-------------------------------------|
 | Prefix | TxPrefix | 2      | The TxPrefix of the chunk           |
 | Amount | uint32   | VarInt | Amount of transactions in the chunk |
+| Length | uint32   | VarInt | Length of the data                  |
 | Data   | ubyte[]  | ?      | GZIP encoded bytes of chunk data    |
 
 The data in MempoolChunk is constructed as follows:
