@@ -12,7 +12,7 @@ Message types:
 | 18         | GetMemFilters |
 | 19         | MemFilters    |
 | 20         | GetMempool    |
-| 21         | Mempool       |
+| 21         | MempoolChunk  |
 
 The three stage Notification-Request-Response scheme for full filters was chosen since a full mempool filter might get about 1Mb in size and it is not the best idea to include it in every notification.
 
